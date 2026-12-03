@@ -12,7 +12,6 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select } from "@/components/ui/select"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 
 const updateSchema = z.object({
   status: z.enum(['Menunggu', 'Dicek', 'Dalam Perbaikan', 'Menunggu Sparepart', 'Selesai', 'Sudah Diambil', 'Dibatalkan']),
@@ -22,12 +21,26 @@ const updateSchema = z.object({
 
 type UpdateFormValues = z.infer<typeof updateSchema>
 
-export default function ServiceDetailClient({ service }: { service: any }) {
+interface ServiceDetail {
+  id: string
+  customer_id: string | null
+  status: UpdateFormValues["status"]
+  technician_note: string | null
+  final_price: number | null
+  estimated_price: number | null
+  customers: { name: string; phone: string } | null
+  device_type: string
+  device_model: string
+  serial_number: string | null
+  complaint: string
+}
+
+export default function ServiceDetailClient({ service }: { service: ServiceDetail }) {
   const router = useRouter()
   const supabase = createClient()
   const [loading, setLoading] = useState(false)
 
-  const { register, handleSubmit, formState: { errors } } = useForm<UpdateFormValues>({
+  const { register, handleSubmit } = useForm<UpdateFormValues>({
     resolver: zodResolver(updateSchema),
     defaultValues: {
       status: service.status,
@@ -72,8 +85,8 @@ export default function ServiceDetailClient({ service }: { service: any }) {
         <CardContent className="space-y-4">
           <div>
             <div className="text-sm text-muted-foreground">Pelanggan</div>
-            <div className="font-medium">{service.customers.name}</div>
-            <div className="text-sm">{service.customers.phone}</div>
+            <div className="font-medium">{service.customers?.name ?? "-"}</div>
+            <div className="text-sm">{service.customers?.phone ?? "-"}</div>
           </div>
           <div>
             <div className="text-sm text-muted-foreground">Perangkat</div>

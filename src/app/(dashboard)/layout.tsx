@@ -1,12 +1,15 @@
+import { connection } from "next/server"
 import { Sidebar } from "@/components/layout/sidebar"
 import { Navbar } from "@/components/layout/navbar"
 import { MobileMenuProvider } from "@/components/layout/MobileMenuContext"
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  await connection()
+
   return (
     <MobileMenuProvider>
       <div className="min-h-screen bg-background flex">

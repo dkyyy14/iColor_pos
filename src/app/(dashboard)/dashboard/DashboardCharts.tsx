@@ -51,7 +51,7 @@ export function DashboardCharts({ revenueData, serviceData }: DashboardChartsPro
                 tickFormatter={(value) => `Rp${value / 1000000}M`}
               />
               <Tooltip 
-                formatter={(value: any) => [`Rp ${Number(value).toLocaleString("id-ID")}`, "Pendapatan"]}
+                formatter={(value) => [`Rp ${Number(value).toLocaleString("id-ID")}`, "Pendapatan"]}
                 contentStyle={{ borderRadius: '8px', border: '1px solid var(--color-border)', backgroundColor: 'var(--color-background)', color: 'var(--color-foreground)' }}
               />
               <Area 

@@ -3,7 +3,28 @@
 import { useEffect } from "react"
 import { Wrench } from "lucide-react"
 
-export default function InvoicePrintClient({ invoice }: { invoice: any }) {
+interface Invoice {
+  invoice_number: string
+  invoice_date: string
+  transactions: {
+    customers: { name: string; phone: string; address: string | null }
+    services: {
+      device_type: string
+      device_model: string
+      serial_number: string | null
+      complaint: string
+      status: string
+    }
+    payment_method: string | null
+    payment_status: string
+    transaction_date: string
+    total_amount: number
+    paid_amount: number
+    change_amount: number
+  }
+}
+
+export default function InvoicePrintClient({ invoice }: { invoice: Invoice }) {
   useEffect(() => {
     // Automatically trigger print dialog
     window.print()
@@ -22,11 +43,10 @@ export default function InvoicePrintClient({ invoice }: { invoice: any }) {
             <div className="bg-black text-white p-1 rounded-md">
               <Wrench className="w-5 h-5" />
             </div>
-            <h1 className="font-bold text-2xl tracking-tight">AppleService</h1>
+            <h1 className="font-bold text-2xl tracking-tight">iCOLOR</h1>
           </div>
           <p className="text-sm text-gray-500 max-w-xs">
-            Jl. Teknologi No. 123, Jakarta Selatan<br />
-            Telp: 0812-3456-7890
+            Nota pembayaran layanan service
           </p>
         </div>
         <div className="text-right">
