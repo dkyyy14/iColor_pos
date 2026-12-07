@@ -7,8 +7,9 @@ import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { useMobileMenu } from "./MobileMenuContext"
+import { canAccessPath, type AppRole } from "@/lib/auth/roles"
 
-export function Sidebar() {
+export function Sidebar({ role, name }: { role: AppRole; name: string }) {
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
@@ -19,13 +20,14 @@ export function Sidebar() {
     router.push("/login")
   }
 
-  const links = [
+  const allLinks = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/customers", label: "Pelanggan", icon: Users },
     { href: "/services", label: "Service", icon: Wrench },
     { href: "/transactions", label: "Transaksi", icon: ReceiptText },
     { href: "/reports", label: "Laporan", icon: BarChart3 },
   ]
+  const links = allLinks.filter((link) => canAccessPath(role, link.href))
 
   return (
     <>
@@ -54,6 +56,7 @@ export function Sidebar() {
           </Button>
         </div>
         <div className="flex-1 overflow-auto py-4">
+          <div className="px-6 pb-3 text-xs text-muted-foreground">{name} · {role}</div>
           <nav className="grid gap-1 px-4">
             {links.map((link) => {
               const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`)

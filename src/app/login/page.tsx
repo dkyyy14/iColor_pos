@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Power } from "lucide-react"
+import { homePathForRole, isAppRole } from "@/lib/auth/roles"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
@@ -31,7 +32,26 @@ export default function LoginPage() {
       setError(error.message)
       setLoading(false)
     } else {
-      router.push("/dashboard")
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        setError("Login berhasil, tetapi akun tidak dapat dimuat. Silakan coba lagi.")
+        setLoading(false)
+        return
+      }
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .maybeSingle()
+
+      if (profileError || !profile || !isAppRole(profile.role)) {
+        setError("Peran akun belum tersedia. Silakan hubungi administrator.")
+        setLoading(false)
+        return
+      }
+
+      router.replace(homePathForRole(profile.role))
       router.refresh()
     }
   }
@@ -44,7 +64,7 @@ export default function LoginPage() {
           <div className="bg-primary text-primary-foreground p-3 rounded-xl shadow-lg">
             <Power className="w-8 h-8" />
           </div>
-          <CardTitle className="text-2xl font-bold">iCOLOR Admin</CardTitle>
+          <CardTitle className="text-2xl font-bold">iCOLOR POS</CardTitle>
           <p className="text-sm text-muted-foreground">Masuk ke akun Anda untuk melanjutkan</p>
         </CardHeader>
         <CardContent>
